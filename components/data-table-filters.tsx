@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { Filter, FilterState } from '@/lib/data-table';
+import { Filter, FilterState, FilterConfig } from '@/lib/data-table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -15,6 +15,7 @@ import {
 
 interface DataTableFiltersProps {
   filters: Filter[];
+  filterConfig?: FilterConfig;
   currentFilters: FilterState;
   onFilterChange: (filters: FilterState) => void;
   onClear: () => void;
@@ -23,22 +24,26 @@ interface DataTableFiltersProps {
 
 export function DataTableFilters({
   filters,
+  filterConfig,
   currentFilters,
   onFilterChange,
   onClear,
   isLoading,
 }: DataTableFiltersProps) {
+  const searchKey = filterConfig?.searchKey || 'search';
+  const searchPlaceholder = filterConfig?.searchPlaceholder || 'Búsqueda...';
+
   const [localFilters, setLocalFilters] = useState<FilterState>(currentFilters);
-  const [searchQuery, setSearchQuery] = useState(currentFilters.search || '');
+  const [searchQuery, setSearchQuery] = useState(currentFilters[searchKey] || '');
   const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setLocalFilters(currentFilters);
     // Update search query when URL changes
-    if (currentFilters.search !== searchQuery) {
-      setSearchQuery(currentFilters.search || '');
+    if (currentFilters[searchKey] !== searchQuery) {
+      setSearchQuery(currentFilters[searchKey] || '');
     }
-  }, [currentFilters, searchQuery]);
+  }, [currentFilters, searchQuery, searchKey]);
 
   const handleSearchChange = useCallback(
     (value: string) => {
@@ -48,12 +53,12 @@ export function DataTableFilters({
         clearTimeout(searchTimeout.current);
       }
       searchTimeout.current = setTimeout(() => {
-        const updated = { ...localFilters, search: value || undefined };
+        const updated = { ...localFilters, [searchKey]: value || undefined };
         setLocalFilters(updated);
         onFilterChange(updated);
       }, 300); // debounce
     },
-    [localFilters, onFilterChange]
+    [localFilters, onFilterChange, searchKey]
   );
 
   const handleFilterChange = (key: string, value: any) => {
@@ -86,7 +91,7 @@ export function DataTableFilters({
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Filter tasks..."
+              placeholder={searchPlaceholder}
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               disabled={isLoading}

@@ -36,9 +36,15 @@ export interface PaginationData {
   total: number;
 }
 
+export interface FilterConfig {
+  searchKey?: string; // Key used for search in URL params (default: 'search')
+  searchPlaceholder?: string; // Placeholder for search input (default: 'Búsqueda...')
+}
+
 export interface DataTableProps {
   fields: Field[];
   filters?: Filter[];
+  filterConfig?: FilterConfig;
   isOnlyData?: boolean;
   initialDataUrl?: string;
   data?: any[];

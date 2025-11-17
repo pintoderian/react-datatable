@@ -13,6 +13,7 @@ import { Table } from '@/components/ui/table';
 export function DataTable({
   fields,
   filters: filterDefinitions,
+  filterConfig,
   isOnlyData = false,
   initialDataUrl,
   data,
@@ -54,6 +55,7 @@ export function DataTable({
     data,
     permissions,
     paginated,
+    filterConfig,
   });
 
   const isLoading = externalLoading ?? queryLoading;
@@ -90,6 +92,7 @@ export function DataTable({
       {filterDefinitions && filterDefinitions.length > 0 && (
         <DataTableFilters
           filters={filterDefinitions}
+          filterConfig={filterConfig}
           currentFilters={filters}
           onFilterChange={updateFilters}
           onClear={clearFilters}
