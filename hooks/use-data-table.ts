@@ -98,25 +98,19 @@ export function useDataTable(options: UseDataTableOptions) {
       per_page: urlState.per_page,
     };
 
-    const searchValue = urlState[searchKey];
-    if (searchValue) params[searchKey] = searchValue;
-    if (urlState.status) params.status = urlState.status;
-    if (urlState.role) params.role = urlState.role;
+    // Add all filters dynamically
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        params[key] = Array.isArray(value) ? value.join(',') : value;
+      }
+    });
+
+    // Add sorting
     if (urlState.sort_by) params.sort_by = urlState.sort_by;
     if (urlState.sort_order) params.sort_order = urlState.sort_order;
 
     return [cacheKey, params];
-  }, [
-    cacheKey,
-    urlState.page,
-    urlState.per_page,
-    urlState[searchKey],
-    urlState.status,
-    urlState.role,
-    urlState.sort_by,
-    urlState.sort_order,
-    searchKey,
-  ]);
+  }, [cacheKey, urlState.page, urlState.per_page, filters, urlState.sort_by, urlState.sort_order]);
 
   // Fetch function for react-query
   const fetchTableData = async (): Promise<ApiResponse> => {
@@ -128,17 +122,16 @@ export function useDataTable(options: UseDataTableOptions) {
     params.append('page', urlState.page.toString());
     params.append('per_page', urlState.per_page.toString());
 
-    // Add filters
-    const searchValue = urlState[searchKey];
-    if (searchValue) {
-      params.append(searchKey, searchValue.toString());
-    }
-    if (urlState.status) {
-      params.append('status', urlState.status);
-    }
-    if (urlState.role) {
-      params.append('role', urlState.role);
-    }
+    // Add all filters dynamically
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        if (Array.isArray(value)) {
+          params.append(key, value.join(','));
+        } else {
+          params.append(key, String(value));
+        }
+      }
+    });
 
     // Add sorting
     if (urlState.sort_by && urlState.sort_order) {
@@ -293,17 +286,16 @@ export function useDataTable(options: UseDataTableOptions) {
     (key: string, value: any) => {
       const updates: any = { page: 1 };
 
-      if (key === searchKey) {
-        updates[searchKey] = value || null;
-      } else if (key === 'status') {
-        updates.status = value || null;
-      } else if (key === 'role') {
-        updates.role = Array.isArray(value) ? value.join(',') : value || null;
+      // Handle any filter key dynamically
+      if (Array.isArray(value)) {
+        updates[key] = value.length > 0 ? value.join(',') : null;
+      } else {
+        updates[key] = value || null;
       }
 
       setUrlState(updates);
     },
-    [setUrlState, searchKey]
+    [setUrlState]
   );
 
   const updateFilters = useCallback(
@@ -312,30 +304,30 @@ export function useDataTable(options: UseDataTableOptions) {
 
       const updates: any = { page: 1 };
 
-      updates[searchKey] = newFilters[searchKey] || null;
-      updates.status = newFilters.status || null;
-
-      if (newFilters.role) {
-        updates.role = Array.isArray(newFilters.role)
-          ? newFilters.role.join(',')
-          : newFilters.role;
-      } else {
-        updates.role = null;
-      }
+      // Add all filters dynamically
+      Object.entries(newFilters).forEach(([key, value]) => {
+        if (Array.isArray(value)) {
+          updates[key] = value.length > 0 ? value.join(',') : null;
+        } else {
+          updates[key] = value || null;
+        }
+      });
 
       setUrlState(updates);
     },
-    [setUrlState, searchKey]
+    [setUrlState]
   );
 
   const clearFilters = useCallback(() => {
-    setUrlState({
-      page: 1,
-      [searchKey]: null,
-      status: null,
-      role: null,
+    const updates: any = { page: 1 };
+
+    // Clear all current filters dynamically
+    Object.keys(filters).forEach((key) => {
+      updates[key] = null;
     });
-  }, [setUrlState, searchKey]);
+
+    setUrlState(updates);
+  }, [setUrlState, filters]);
 
   const handleSort = useCallback(
     (key: string) => {
