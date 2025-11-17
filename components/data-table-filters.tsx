@@ -5,6 +5,7 @@ import { Filter, FilterState } from '@/lib/data-table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Card } from '@/components/ui/card';
 import { X, Search } from 'lucide-react';
 import {
   Popover,
@@ -78,51 +79,53 @@ export function DataTableFilters({
   );
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
-      {/* Search Bar */}
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Filter tasks..."
-            value={searchQuery}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            disabled={isLoading}
-            className="pl-10"
-          />
-        </div>
-
-        {/* Filter Buttons */}
-        <div className="flex items-center gap-2">
-          {filters.map((filter) => (
-            <FilterPopover
-              key={filter.key}
-              filter={filter}
-              value={localFilters[filter.key]}
-              onChange={(value) => handleFilterChange(filter.key, value)}
-              isLoading={isLoading}
-            />
-          ))}
-
-          {hasActiveFilters && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setLocalFilters({});
-                setSearchQuery('');
-                onClear();
-              }}
+    <Card className="p-4">
+      <div className="flex flex-col gap-3">
+        {/* Search Bar */}
+        <div className="flex items-center gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Filter tasks..."
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
               disabled={isLoading}
-              className="gap-1"
-            >
-              <X className="h-4 w-4" />
-              Clear
-            </Button>
-          )}
+              className="pl-10"
+            />
+          </div>
+
+          {/* Filter Buttons */}
+          <div className="flex items-center gap-2">
+            {filters.map((filter) => (
+              <FilterPopover
+                key={filter.key}
+                filter={filter}
+                value={localFilters[filter.key]}
+                onChange={(value) => handleFilterChange(filter.key, value)}
+                isLoading={isLoading}
+              />
+            ))}
+
+            {hasActiveFilters && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setLocalFilters({});
+                  setSearchQuery('');
+                  onClear();
+                }}
+                disabled={isLoading}
+                className="gap-1"
+              >
+                <X className="h-4 w-4" />
+                Clear
+              </Button>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
 

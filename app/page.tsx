@@ -1,24 +1,34 @@
-'use client'
+'use client';
 
-import { DataTable } from '@/components/data-table'
-import { Field, Filter } from '@/components/data-table'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { MoreHorizontal, Edit, Trash2, Shield, AlertCircle, Mail, Phone, Calendar, Users } from 'lucide-react'
-import { useState } from 'react'
+import { DataTable } from '@/components/data-table';
+import { Field, Filter } from '@/lib/data-table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  MoreHorizontal,
+  Edit,
+  Trash2,
+  Shield,
+  AlertCircle,
+  Mail,
+  Phone,
+  Calendar,
+  Users,
+} from 'lucide-react';
+import { useState } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@/components/ui/dropdown-menu';
 
 const roleIcons = {
   Superadmin: <Shield className="h-4 w-4 text-purple-600" />,
   Admin: <Shield className="h-4 w-4 text-blue-600" />,
   Manager: <Users className="h-4 w-4 text-amber-600" />,
   Cashier: <AlertCircle className="h-4 w-4 text-green-600" />,
-}
+};
 
 // Mock data for local mode demo
 const mockUsers = [
@@ -72,7 +82,7 @@ const mockUsers = [
     status: 'Invited',
     role: 'Superadmin',
   },
-]
+];
 
 const fields: Field[] = [
   {
@@ -80,7 +90,11 @@ const fields: Field[] = [
     label: 'Name',
     sortable: true,
     width: '180px',
-    renderCell: (row) => <a href="#" className="text-blue-600 underline">{row.name}</a>,
+    renderCell: (row) => (
+      <a href="#" className="text-blue-600 underline">
+        {row.name}
+      </a>
+    ),
   },
   {
     key: 'email',
@@ -92,21 +106,22 @@ const fields: Field[] = [
   {
     key: 'phoneNumber',
     label: 'Phone Number',
-    width: '150px',
+    width: '160px',
     icon: <Phone className="h-4 w-4" />,
+    align: 'center',
   },
   {
     key: 'registeredDate',
     label: 'Registered Date',
     sortable: true,
-    width: '150px',
+    width: '210px',
     icon: <Calendar className="h-4 w-4" />,
   },
   {
     key: 'lastLoginDate',
     label: 'Last Login Date',
     sortable: true,
-    width: '150px',
+    width: '210px',
     icon: <Calendar className="h-4 w-4" />,
   },
   {
@@ -115,15 +130,19 @@ const fields: Field[] = [
     sortable: true,
     renderCell: (row) => {
       const statusColors = {
-        Active: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100',
+        Active:
+          'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100',
         Suspended: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100',
-        Invited: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100',
-      }
+        Invited:
+          'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100',
+      };
       return (
-        <Badge className={statusColors[row.status as keyof typeof statusColors]}>
+        <Badge
+          className={statusColors[row.status as keyof typeof statusColors]}
+        >
           {row.status}
         </Badge>
-      )
+      );
     },
   },
   {
@@ -138,7 +157,7 @@ const fields: Field[] = [
       </div>
     ),
   },
-]
+];
 
 const filters: Filter[] = [
   {
@@ -157,18 +176,34 @@ const filters: Filter[] = [
     type: 'multiselect',
     icon: <Shield className="h-4 w-4" />,
     options: [
-      { label: 'Superadmin', value: 'Superadmin', icon: <Shield className="h-4 w-4 text-purple-600" /> },
-      { label: 'Admin', value: 'Admin', icon: <Shield className="h-4 w-4 text-blue-600" /> },
-      { label: 'Manager', value: 'Manager', icon: <Users className="h-4 w-4 text-amber-600" /> },
-      { label: 'Cashier', value: 'Cashier', icon: <AlertCircle className="h-4 w-4 text-green-600" /> },
+      {
+        label: 'Superadmin',
+        value: 'Superadmin',
+        icon: <Shield className="h-4 w-4 text-purple-600" />,
+      },
+      {
+        label: 'Admin',
+        value: 'Admin',
+        icon: <Shield className="h-4 w-4 text-blue-600" />,
+      },
+      {
+        label: 'Manager',
+        value: 'Manager',
+        icon: <Users className="h-4 w-4 text-amber-600" />,
+      },
+      {
+        label: 'Cashier',
+        value: 'Cashier',
+        icon: <AlertCircle className="h-4 w-4 text-green-600" />,
+      },
     ],
   },
-]
+];
 
 export default function Home() {
-  const [activeDemo, setActiveDemo] = useState<'local' | 'api'>('local')
+  const [activeDemo, setActiveDemo] = useState<'local' | 'api'>('local');
 
-  const rowActions = (row: any) => (
+  const rowActions = () => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button size="sm" variant="ghost">
@@ -186,13 +221,23 @@ export default function Home() {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
+
+  const onSelectRows = (rows) => {
+    console.log(rows);
+  };
+
+  const renderExpanded = (row) => {
+    return <span>Expanded: Role | {row?.role}</span>;
+  };
 
   return (
     <main className="p-6">
       <div className="mb-6">
         <h1 className="text-3xl font-bold">Users Management</h1>
-        <p className="text-muted-foreground mt-1">Demo with local data and API modes</p>
+        <p className="text-muted-foreground mt-1">
+          Demo with local data and API modes
+        </p>
       </div>
 
       {/* Demo Switcher */}
@@ -215,7 +260,9 @@ export default function Home() {
       {activeDemo === 'local' && (
         <div className="space-y-4">
           <div className="rounded-lg bg-blue-50 p-3 dark:bg-blue-950">
-            <p className="text-sm font-medium">Local Mode: All filtering and sorting happens client-side</p>
+            <p className="text-sm font-medium">
+              Local Mode: All filtering and sorting happens client-side
+            </p>
           </div>
           <DataTable
             fields={fields}
@@ -234,7 +281,10 @@ export default function Home() {
       {activeDemo === 'api' && (
         <div className="space-y-4">
           <div className="rounded-lg bg-green-50 p-3 dark:bg-green-950">
-            <p className="text-sm font-medium">API Mode: Requests are sent to /api/users with Laravel-style pagination</p>
+            <p className="text-sm font-medium">
+              API Mode: Requests are sent to /api/users with Laravel-style
+              pagination
+            </p>
           </div>
           <DataTable
             fields={fields}
@@ -245,9 +295,12 @@ export default function Home() {
             density="normal"
             cacheKey="users-api"
             rowActions={rowActions}
+            onSelectRows={onSelectRows}
+            expandable={true}
+            renderExpanded={renderExpanded}
           />
         </div>
       )}
     </main>
-  )
+  );
 }

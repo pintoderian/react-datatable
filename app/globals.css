@@ -167,3 +167,13 @@ body {
 .text-balance {
   text-wrap: balance;
 }
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
+}
