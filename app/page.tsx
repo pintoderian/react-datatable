@@ -1,103 +1,253 @@
-import Image from "next/image";
+'use client'
+
+import { DataTable } from '@/components/data-table'
+import { Field, Filter } from '@/components/data-table'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { MoreHorizontal, Edit, Trash2, Shield, AlertCircle, Mail, Phone, Calendar, Users } from 'lucide-react'
+import { useState } from 'react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+
+const roleIcons = {
+  Superadmin: <Shield className="h-4 w-4 text-purple-600" />,
+  Admin: <Shield className="h-4 w-4 text-blue-600" />,
+  Manager: <Users className="h-4 w-4 text-amber-600" />,
+  Cashier: <AlertCircle className="h-4 w-4 text-green-600" />,
+}
+
+// Mock data for local mode demo
+const mockUsers = [
+  {
+    id: 1,
+    name: 'Royal Aufderhar',
+    email: 'royal36@hotmail.com',
+    phoneNumber: '+15008382091',
+    registeredDate: '20 Nov, 2024',
+    lastLoginDate: '23 Sep, 2025',
+    status: 'Active',
+    role: 'Superadmin',
+  },
+  {
+    id: 2,
+    name: 'Jettie Lang',
+    email: 'jettie74@hotmail.com',
+    phoneNumber: '+18368323186',
+    registeredDate: '14 Jun, 2025',
+    lastLoginDate: '31 Jul, 2025',
+    status: 'Active',
+    role: 'Admin',
+  },
+  {
+    id: 3,
+    name: 'Blaze VonRueden',
+    email: 'blaze24@hotmail.com',
+    phoneNumber: '+16559869465',
+    registeredDate: '04 Sep, 2025',
+    lastLoginDate: '07 Sep, 2025',
+    status: 'Suspended',
+    role: 'Cashier',
+  },
+  {
+    id: 4,
+    name: 'Willis Rodriguez',
+    email: 'willis.donnelly92@hotmail.com',
+    phoneNumber: '+18179656603',
+    registeredDate: '18 May, 2025',
+    lastLoginDate: '27 Oct, 2025',
+    status: 'Suspended',
+    role: 'Admin',
+  },
+  {
+    id: 5,
+    name: 'Peyton Grady',
+    email: 'peyton.dach31@gmail.com',
+    phoneNumber: '+17917042529',
+    registeredDate: '26 Jan, 2025',
+    lastLoginDate: '13 May, 2025',
+    status: 'Invited',
+    role: 'Superadmin',
+  },
+]
+
+const fields: Field[] = [
+  {
+    key: 'name',
+    label: 'Name',
+    sortable: true,
+    width: '180px',
+    renderCell: (row) => <a href="#" className="text-blue-600 underline">{row.name}</a>,
+  },
+  {
+    key: 'email',
+    label: 'Email',
+    sortable: true,
+    width: '200px',
+    icon: <Mail className="h-4 w-4" />,
+  },
+  {
+    key: 'phoneNumber',
+    label: 'Phone Number',
+    width: '150px',
+    icon: <Phone className="h-4 w-4" />,
+  },
+  {
+    key: 'registeredDate',
+    label: 'Registered Date',
+    sortable: true,
+    width: '150px',
+    icon: <Calendar className="h-4 w-4" />,
+  },
+  {
+    key: 'lastLoginDate',
+    label: 'Last Login Date',
+    sortable: true,
+    width: '150px',
+    icon: <Calendar className="h-4 w-4" />,
+  },
+  {
+    key: 'status',
+    label: 'Status',
+    sortable: true,
+    renderCell: (row) => {
+      const statusColors = {
+        Active: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100',
+        Suspended: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100',
+        Invited: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100',
+      }
+      return (
+        <Badge className={statusColors[row.status as keyof typeof statusColors]}>
+          {row.status}
+        </Badge>
+      )
+    },
+  },
+  {
+    key: 'role',
+    label: 'Role',
+    sortable: true,
+    icon: <Shield className="h-4 w-4" />,
+    renderCell: (row) => (
+      <div className="flex items-center gap-2">
+        {roleIcons[row.role as keyof typeof roleIcons]}
+        <span>{row.role}</span>
+      </div>
+    ),
+  },
+]
+
+const filters: Filter[] = [
+  {
+    key: 'status',
+    label: 'Status',
+    type: 'multiselect',
+    options: [
+      { label: 'Active', value: 'Active' },
+      { label: 'Suspended', value: 'Suspended' },
+      { label: 'Invited', value: 'Invited' },
+    ],
+  },
+  {
+    key: 'role',
+    label: 'Role',
+    type: 'multiselect',
+    icon: <Shield className="h-4 w-4" />,
+    options: [
+      { label: 'Superadmin', value: 'Superadmin', icon: <Shield className="h-4 w-4 text-purple-600" /> },
+      { label: 'Admin', value: 'Admin', icon: <Shield className="h-4 w-4 text-blue-600" /> },
+      { label: 'Manager', value: 'Manager', icon: <Users className="h-4 w-4 text-amber-600" /> },
+      { label: 'Cashier', value: 'Cashier', icon: <AlertCircle className="h-4 w-4 text-green-600" /> },
+    ],
+  },
+]
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm/6 text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-[family-name:var(--font-geist-mono)] font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [activeDemo, setActiveDemo] = useState<'local' | 'api'>('local')
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const rowActions = (row: any) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm" variant="ghost">
+          <MoreHorizontal className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem>
+          <Edit className="h-4 w-4 mr-2" />
+          Edit
+        </DropdownMenuItem>
+        <DropdownMenuItem className="text-destructive">
+          <Trash2 className="h-4 w-4 mr-2" />
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+
+  return (
+    <main className="p-6">
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold">Users Management</h1>
+        <p className="text-muted-foreground mt-1">Demo with local data and API modes</p>
+      </div>
+
+      {/* Demo Switcher */}
+      <div className="mb-4 flex gap-2">
+        <Button
+          variant={activeDemo === 'local' ? 'default' : 'outline'}
+          onClick={() => setActiveDemo('local')}
+        >
+          Demo: Local Data
+        </Button>
+        <Button
+          variant={activeDemo === 'api' ? 'default' : 'outline'}
+          onClick={() => setActiveDemo('api')}
+        >
+          Demo: API Mode (Laravel style)
+        </Button>
+      </div>
+
+      {/* Local Data Mode Demo */}
+      {activeDemo === 'local' && (
+        <div className="space-y-4">
+          <div className="rounded-lg bg-blue-50 p-3 dark:bg-blue-950">
+            <p className="text-sm font-medium">Local Mode: All filtering and sorting happens client-side</p>
+          </div>
+          <DataTable
+            fields={fields}
+            filters={filters}
+            isOnlyData={true}
+            data={mockUsers}
+            selectableRows={true}
+            density="normal"
+            cacheKey="users-local"
+            rowActions={rowActions}
+          />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
+      )}
+
+      {/* API Mode Demo */}
+      {activeDemo === 'api' && (
+        <div className="space-y-4">
+          <div className="rounded-lg bg-green-50 p-3 dark:bg-green-950">
+            <p className="text-sm font-medium">API Mode: Requests are sent to /api/users with Laravel-style pagination</p>
+          </div>
+          <DataTable
+            fields={fields}
+            filters={filters}
+            isOnlyData={false}
+            initialDataUrl="/api/users"
+            selectableRows={true}
+            density="normal"
+            cacheKey="users-api"
+            rowActions={rowActions}
           />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+        </div>
+      )}
+    </main>
+  )
 }
