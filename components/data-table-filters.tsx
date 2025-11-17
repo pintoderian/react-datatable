@@ -1,23 +1,23 @@
-'use client'
+'use client';
 
-import React, { useState, useCallback, useEffect } from 'react'
-import { Filter, FilterState } from '@/components/data-table'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { X, Search } from 'lucide-react'
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { Filter, FilterState } from '@/lib/data-table';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { X, Search } from 'lucide-react';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@/components/ui/popover'
+} from '@/components/ui/popover';
 
 interface DataTableFiltersProps {
-  filters: Filter[]
-  currentFilters: FilterState
-  onFilterChange: (filters: FilterState) => void
-  onClear: () => void
-  isLoading: boolean
+  filters: Filter[];
+  currentFilters: FilterState;
+  onFilterChange: (filters: FilterState) => void;
+  onClear: () => void;
+  isLoading: boolean;
 }
 
 export function DataTableFilters({
@@ -27,35 +27,55 @@ export function DataTableFilters({
   onClear,
   isLoading,
 }: DataTableFiltersProps) {
-  const [localFilters, setLocalFilters] = useState<FilterState>(currentFilters)
-  const [searchQuery, setSearchQuery] = useState('')
-  const searchTimeout = React.useRef<NodeJS.Timeout>()
+  const [localFilters, setLocalFilters] = useState<FilterState>(currentFilters);
+  const [searchQuery, setSearchQuery] = useState(currentFilters.search || '');
+  const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    setLocalFilters(currentFilters)
-  }, [currentFilters])
+    setLocalFilters(currentFilters);
+    // Update search query when URL changes
+    if (currentFilters.search !== searchQuery) {
+      setSearchQuery(currentFilters.search || '');
+    }
+  }, [currentFilters, searchQuery]);
 
-  const handleSearchChange = useCallback((value: string) => {
-    setSearchQuery(value)
-    
-    clearTimeout(searchTimeout.current)
-    searchTimeout.current = setTimeout(() => {
-      const updated = { ...localFilters, search: value || undefined }
-      setLocalFilters(updated)
-      onFilterChange(updated)
-    }, 300) // debounce
-  }, [localFilters, onFilterChange])
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchQuery(value);
+
+      if (searchTimeout.current) {
+        clearTimeout(searchTimeout.current);
+      }
+      searchTimeout.current = setTimeout(() => {
+        const updated = { ...localFilters, search: value || undefined };
+        setLocalFilters(updated);
+        onFilterChange(updated);
+      }, 300); // debounce
+    },
+    [localFilters, onFilterChange]
+  );
 
   const handleFilterChange = (key: string, value: any) => {
-    const updated = { ...localFilters, [key]: value }
-    setLocalFilters(updated)
-    console.log('[v0] Filter changed:', key, '=', value, 'Full filters:', updated)
-    onFilterChange(updated)
-  }
+    const updated = { ...localFilters, [key]: value };
+    setLocalFilters(updated);
+    console.log(
+      '[v0] Filter changed:',
+      key,
+      '=',
+      value,
+      'Full filters:',
+      updated
+    );
+    onFilterChange(updated);
+  };
 
   const hasActiveFilters = Object.values(localFilters).some(
-    (v) => v !== null && v !== undefined && v !== '' && (!Array.isArray(v) || v.length > 0)
-  )
+    (v) =>
+      v !== null &&
+      v !== undefined &&
+      v !== '' &&
+      (!Array.isArray(v) || v.length > 0)
+  );
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
@@ -89,9 +109,9 @@ export function DataTableFilters({
               size="sm"
               variant="outline"
               onClick={() => {
-                setLocalFilters({})
-                setSearchQuery('')
-                onClear()
+                setLocalFilters({});
+                setSearchQuery('');
+                onClear();
               }}
               disabled={isLoading}
               className="gap-1"
@@ -103,26 +123,35 @@ export function DataTableFilters({
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 interface FilterPopoverProps {
-  filter: Filter
-  value: any
-  onChange: (value: any) => void
-  isLoading: boolean
+  filter: Filter;
+  value: any;
+  onChange: (value: any) => void;
+  isLoading: boolean;
 }
 
-function FilterPopover({ filter, value, onChange, isLoading }: FilterPopoverProps) {
-  const [open, setOpen] = React.useState(false)
+function FilterPopover({
+  filter,
+  value,
+  onChange,
+  isLoading,
+}: FilterPopoverProps) {
+  const [open, setOpen] = React.useState(false);
 
   if (filter.type === 'text') {
-    return null // handled by main search
+    return null;
   }
 
   if (filter.type === 'select' || filter.type === 'multiselect') {
-    const isMulti = filter.type === 'multiselect'
-    const selectedValues = isMulti ? (Array.isArray(value) ? value : []) : value
+    const isMulti = filter.type === 'multiselect';
+    const selectedValues = isMulti
+      ? Array.isArray(value)
+        ? value
+        : []
+      : value;
 
     return (
       <Popover open={open} onOpenChange={setOpen}>
@@ -133,7 +162,7 @@ function FilterPopover({ filter, value, onChange, isLoading }: FilterPopoverProp
             disabled={isLoading}
             className="gap-2"
           >
-            {filter.icon && <span className="flex-shrink-0">{filter.icon}</span>}
+            {filter.icon && <span className="shrink-0">{filter.icon}</span>}
             {filter.label}
             {selectedValues && selectedValues.length > 0 && (
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
@@ -145,23 +174,32 @@ function FilterPopover({ filter, value, onChange, isLoading }: FilterPopoverProp
         <PopoverContent className="w-56 p-0" side="bottom" align="start">
           <div className="space-y-1 p-3">
             {filter.options?.map((option) => (
-              <div key={option.value} className="flex items-center gap-2 space-y-0">
+              <div
+                key={option.value}
+                className="flex items-center gap-2 space-y-0"
+              >
                 <Checkbox
                   id={`${filter.key}-${option.value}`}
-                  checked={isMulti ? selectedValues.includes(option.value) : value === option.value}
+                  checked={
+                    isMulti
+                      ? selectedValues.includes(option.value)
+                      : value === option.value
+                  }
                   onCheckedChange={(checked) => {
                     if (isMulti) {
                       const newValues = checked
                         ? [...selectedValues, option.value]
-                        : selectedValues.filter((v) => v !== option.value)
-                      onChange(newValues)
+                        : selectedValues.filter((v) => v !== option.value);
+                      onChange(newValues);
                     } else {
-                      onChange(checked ? option.value : null)
-                      setOpen(false)
+                      onChange(checked ? option.value : null);
+                      setOpen(false);
                     }
                   }}
                 />
-                {option.icon && <span className="flex-shrink-0 text-sm">{option.icon}</span>}
+                {option.icon && (
+                  <span className="shrink-0 text-sm">{option.icon}</span>
+                )}
                 <label
                   htmlFor={`${filter.key}-${option.value}`}
                   className="flex-1 cursor-pointer text-sm"
@@ -173,7 +211,7 @@ function FilterPopover({ filter, value, onChange, isLoading }: FilterPopoverProp
           </div>
         </PopoverContent>
       </Popover>
-    )
+    );
   }
 
   if (filter.type === 'date') {
@@ -190,14 +228,14 @@ function FilterPopover({ filter, value, onChange, isLoading }: FilterPopoverProp
             type="date"
             value={value || ''}
             onChange={(e) => {
-              onChange(e.target.value || null)
-              setOpen(false)
+              onChange(e.target.value || null);
+              setOpen(false);
             }}
           />
         </PopoverContent>
       </Popover>
-    )
+    );
   }
 
-  return null
+  return null;
 }

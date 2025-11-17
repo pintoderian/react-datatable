@@ -1,13 +1,14 @@
 'use client';
 
 import React from 'react';
-import { DataTableProps } from '@/components/data-table';
+import { DataTableProps } from '@/lib/data-table';
 import { useDataTable } from '@/hooks/use-data-table';
 import { DataTableHeader } from './data-table-header';
 import { DataTableBody } from './data-table-body';
 import { DataTableFilters } from './data-table-filters';
 import { DataTablePagination } from './data-table-pagination';
 import { Card } from '@/components/ui/card';
+import { Table } from '@/components/ui/table';
 
 export function DataTable({
   fields,
@@ -32,12 +33,10 @@ export function DataTable({
 }: DataTableProps) {
   const {
     filters,
-    updateFilter,
     updateFilters,
     clearFilters,
     sort,
     handleSort,
-    page,
     setPage,
     perPage,
     setPerPage,
@@ -111,72 +110,70 @@ export function DataTable({
       )}
 
       <Card className="overflow-hidden py-0">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <DataTableHeader
-              fields={visibleFields}
-              selectableRows={selectableRows}
-              sortState={sort}
-              onSort={handleSort}
-              onSelectAll={handleSelectAll}
-              allSelected={
-                selectedRows.size === tableData.length && tableData.length > 0
-              }
-            />
+        <Table>
+          <DataTableHeader
+            fields={visibleFields}
+            selectableRows={selectableRows}
+            sortState={sort}
+            onSort={handleSort}
+            onSelectAll={handleSelectAll}
+            allSelected={
+              selectedRows.size === tableData.length && tableData.length > 0
+            }
+          />
 
-            {isLoading ? (
-              <tbody>
-                {Array.from({ length: perPage }).map((_, idx) => (
-                  <tr key={idx} className="border-t">
-                    {selectableRows && (
-                      <td className={`px-4 ${densityClasses[density]}`}>
-                        <div className="h-4 w-4 bg-muted animate-pulse rounded" />
-                      </td>
-                    )}
-                    {visibleFields.map((field) => (
-                      <td
-                        key={field.key}
-                        className={`px-4 ${densityClasses[density]}`}
-                      >
-                        <div className="h-4 w-full bg-muted animate-pulse rounded" />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            ) : tableData.length === 0 ? (
-              <tbody>
-                <tr>
-                  <td
-                    colSpan={
-                      selectableRows
-                        ? visibleFields.length + 1
-                        : visibleFields.length
-                    }
-                    className="px-4 py-12 text-center text-muted-foreground"
-                  >
-                    {emptyState || <p>No data available</p>}
-                  </td>
+          {isLoading ? (
+            <tbody>
+              {Array.from({ length: perPage }).map((_, idx) => (
+                <tr key={idx} className="border-t">
+                  {selectableRows && (
+                    <td className={`px-4 ${densityClasses[density]}`}>
+                      <div className="h-4 w-4 bg-muted animate-pulse rounded" />
+                    </td>
+                  )}
+                  {visibleFields.map((field) => (
+                    <td
+                      key={field.key}
+                      className={`px-4 ${densityClasses[density]}`}
+                    >
+                      <div className="h-4 w-full bg-muted animate-pulse rounded" />
+                    </td>
+                  ))}
                 </tr>
-              </tbody>
-            ) : (
-              <DataTableBody
-                fields={visibleFields}
-                data={tableData}
-                selectableRows={selectableRows}
-                selectedRows={selectedRows}
-                onSelectRow={handleSelectRow}
-                rowActions={rowActions}
-                permissions={permissions}
-                rowLevelPermissions={rowLevelPermissions}
-                expandable={expandable}
-                renderExpanded={renderExpanded}
-                density={density}
-                onRowClick={onRowClick}
-              />
-            )}
-          </table>
-        </div>
+              ))}
+            </tbody>
+          ) : tableData.length === 0 ? (
+            <tbody>
+              <tr>
+                <td
+                  colSpan={
+                    selectableRows
+                      ? visibleFields.length + 1
+                      : visibleFields.length
+                  }
+                  className="px-4 py-12 text-center text-muted-foreground"
+                >
+                  {emptyState || <p>No data available</p>}
+                </td>
+              </tr>
+            </tbody>
+          ) : (
+            <DataTableBody
+              fields={visibleFields}
+              data={tableData}
+              selectableRows={selectableRows}
+              selectedRows={selectedRows}
+              onSelectRow={handleSelectRow}
+              rowActions={rowActions}
+              permissions={permissions}
+              rowLevelPermissions={rowLevelPermissions}
+              expandable={expandable}
+              renderExpanded={renderExpanded}
+              density={density}
+              onRowClick={onRowClick}
+            />
+          )}
+        </Table>
       </Card>
 
       {paginated && (

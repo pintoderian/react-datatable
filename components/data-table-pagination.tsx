@@ -1,21 +1,33 @@
-import React from 'react'
-import { Button } from '@/components/ui/button'
+import React from 'react';
+import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
+} from '@/components/ui/select';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+} from '@/components/ui/pagination';
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+} from 'lucide-react';
 
 interface DataTablePaginationProps {
-  currentPage: number
-  lastPage: number
-  perPage: number
-  total: number
-  onPageChange: (page: number) => void
-  onPerPageChange: (perPage: number) => void
+  currentPage: number;
+  lastPage: number;
+  perPage: number;
+  total: number;
+  onPageChange: (page: number) => void;
+  onPerPageChange: (perPage: number) => void;
 }
 
 export function DataTablePagination({
@@ -27,19 +39,24 @@ export function DataTablePagination({
   onPerPageChange,
 }: DataTablePaginationProps) {
   // Generate page numbers to display
-  const pageNumbers = generatePageNumbers(currentPage, lastPage)
+  const pageNumbers = generatePageNumbers(currentPage, lastPage);
 
   return (
     <div className="flex items-center justify-between rounded-lg border bg-card p-4">
       <div className="text-sm text-muted-foreground">
-        <span className="font-medium">{total}</span> total results
+        <span className="font-medium">{total}</span> Total de registros
       </div>
 
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-4">
         {/* Rows per page */}
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Rows per page:</span>
-          <Select value={String(perPage)} onValueChange={(v) => onPerPageChange(Number(v))}>
+        <div className="flex items-center gap-2 min-w-68">
+          <span className="text-sm text-muted-foreground">
+            Registros por página:
+          </span>
+          <Select
+            value={String(perPage)}
+            onValueChange={(v) => onPerPageChange(Number(v))}
+          >
             <SelectTrigger className="w-20">
               <SelectValue />
             </SelectTrigger>
@@ -53,94 +70,119 @@ export function DataTablePagination({
           </Select>
         </div>
 
-        {/* Page numbers and navigation */}
-        <div className="flex items-center gap-1">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => onPageChange(1)}
-            disabled={currentPage === 1}
-            title="First page"
-          >
-            <ChevronsLeft className="h-4 w-4" />
-          </Button>
-
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => onPageChange(currentPage - 1)}
-            disabled={currentPage === 1}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-
-          {pageNumbers.map((pageNum, idx) =>
-            pageNum === '...' ? (
-              <span key={`ellipsis-${idx}`} className="px-2 text-muted-foreground">
-                ...
-              </span>
-            ) : (
+        {/* Page numbers and navigation using shadcn Pagination */}
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem>
               <Button
-                key={pageNum}
-                size="sm"
-                variant={currentPage === pageNum ? 'default' : 'outline'}
-                onClick={() => onPageChange(pageNum as number)}
-                className="min-w-9"
+                size="icon"
+                variant="outline"
+                onClick={() => onPageChange(1)}
+                disabled={currentPage === 1}
+                title="First page"
+                className="h-9 w-9"
               >
-                {pageNum}
+                <ChevronsLeft className="h-4 w-4" />
               </Button>
-            )
-          )}
+            </PaginationItem>
 
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => onPageChange(currentPage + 1)}
-            disabled={currentPage === lastPage}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
+            <PaginationItem>
+              <Button
+                size="icon"
+                variant="outline"
+                onClick={() => onPageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="h-9 w-9"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+            </PaginationItem>
 
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => onPageChange(lastPage)}
-            disabled={currentPage === lastPage}
-            title="Last page"
-          >
-            <ChevronsRight className="h-4 w-4" />
-          </Button>
-        </div>
+            {pageNumbers.map((pageNum, idx) =>
+              pageNum === '...' ? (
+                <PaginationItem key={`ellipsis-${idx}`}>
+                  <PaginationEllipsis />
+                </PaginationItem>
+              ) : (
+                <PaginationItem key={pageNum}>
+                  <PaginationLink
+                    size="default"
+                    isActive={currentPage === pageNum}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onPageChange(pageNum as number);
+                    }}
+                    href="#"
+                  >
+                    {pageNum}
+                  </PaginationLink>
+                </PaginationItem>
+              )
+            )}
+
+            <PaginationItem>
+              <Button
+                size="icon"
+                variant="outline"
+                onClick={() => onPageChange(currentPage + 1)}
+                disabled={currentPage === lastPage}
+                className="h-9 w-9"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </PaginationItem>
+
+            <PaginationItem>
+              <Button
+                size="icon"
+                variant="outline"
+                onClick={() => onPageChange(lastPage)}
+                disabled={currentPage === lastPage}
+                title="Last page"
+                className="h-9 w-9"
+              >
+                <ChevronsRight className="h-4 w-4" />
+              </Button>
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
 
         {/* Page info */}
-        <div className="text-sm text-muted-foreground">
-          Page <span className="font-medium">{currentPage}</span> of{' '}
+        <div className="text-sm text-muted-foreground min-w-32 text-right">
+          Página <span className="font-medium">{currentPage}</span> de{' '}
           <span className="font-medium">{lastPage}</span>
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-function generatePageNumbers(current: number, total: number): (number | string)[] {
-  const pages: (number | string)[] = []
-  const delta = 2
+function generatePageNumbers(
+  current: number,
+  total: number
+): (number | string)[] {
+  const pages: (number | string)[] = [];
+  const delta = 2;
 
-  for (let i = Math.max(2, current - delta); i <= Math.min(total - 1, current + delta); i++) {
-    pages.push(i)
+  for (
+    let i = Math.max(2, current - delta);
+    i <= Math.min(total - 1, current + delta);
+    i++
+  ) {
+    pages.push(i);
   }
 
   if (current - delta > 2) {
-    pages.unshift('...')
+    pages.unshift('...');
   }
-  pages.unshift(1)
+  pages.unshift(1);
 
   if (current + delta < total - 1) {
-    pages.push('...')
+    pages.push('...');
   }
   if (total > 1) {
-    pages.push(total)
+    pages.push(total);
   }
 
-  return pages
+  return pages;
 }

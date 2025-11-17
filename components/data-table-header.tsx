@@ -1,15 +1,15 @@
-import React from 'react'
-import { Field, SortState } from '@/components/data-table'
-import { ChevronUp, ChevronDown } from 'lucide-react'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Field, SortState } from '@/lib/data-table';
+import { ChevronUp, ChevronDown } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { TableHeader, TableHead, TableRow } from '@/components/ui/table';
 
 interface DataTableHeaderProps {
-  fields: Field[]
-  selectableRows: boolean
-  sortState: SortState
-  onSort: (key: string) => void
-  onSelectAll: (checked: boolean) => void
-  allSelected: boolean
+  fields: Field[];
+  selectableRows: boolean;
+  sortState: SortState;
+  onSort: (key: string) => void;
+  onSelectAll: (checked: boolean) => void;
+  allSelected: boolean;
 }
 
 export function DataTableHeader({
@@ -21,23 +21,21 @@ export function DataTableHeader({
   allSelected,
 }: DataTableHeaderProps) {
   return (
-    <thead className="border-b bg-muted">
-      <tr>
+    <TableHeader>
+      <TableRow>
         {selectableRows && (
-          <th className="px-4 py-3 text-left">
+          <TableHead className="w-12">
             <Checkbox
               checked={allSelected}
-              onChange={(checked) => onSelectAll(checked)}
+              onCheckedChange={(checked) => onSelectAll(!!checked)}
               className="rounded"
             />
-          </th>
+          </TableHead>
         )}
         {fields.map((field) => (
-          <th
+          <TableHead
             key={field.key}
-            className={`px-4 py-3 text-left font-semibold text-foreground text-sm ${
-              field.headerClass || ''
-            }`}
+            className={field.headerClass || ''}
             style={{
               width: field.width,
               minWidth: field.minWidth,
@@ -50,27 +48,27 @@ export function DataTableHeader({
                 onClick={() => onSort(field.key)}
                 className="inline-flex items-center gap-2 hover:text-primary transition-colors"
               >
-                {field.icon && <span className="flex-shrink-0">{field.icon}</span>}
+                {field.icon && <span className="shrink-0">{field.icon}</span>}
                 {field.label}
-                {sortState.key === field.key && sortState.direction === 'asc' && (
-                  <ChevronUp className="h-4 w-4" />
-                )}
-                {sortState.key === field.key && sortState.direction === 'desc' && (
-                  <ChevronDown className="h-4 w-4" />
-                )}
-                {sortState.key !== field.key && (
-                  <div className="h-4 w-4" />
-                )}
+                {sortState.key === field.key &&
+                  sortState.direction === 'asc' && (
+                    <ChevronUp className="h-4 w-4" />
+                  )}
+                {sortState.key === field.key &&
+                  sortState.direction === 'desc' && (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
+                {sortState.key !== field.key && <div className="h-4 w-4" />}
               </button>
             ) : (
               <span className="inline-flex items-center gap-2">
-                {field.icon && <span className="flex-shrink-0">{field.icon}</span>}
+                {field.icon && <span className="shrink-0">{field.icon}</span>}
                 {field.label}
               </span>
             )}
-          </th>
+          </TableHead>
         ))}
-      </tr>
-    </thead>
-  )
+      </TableRow>
+    </TableHeader>
+  );
 }

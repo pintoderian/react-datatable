@@ -1,23 +1,24 @@
-'use client'
+'use client';
 
-import React, { useState } from 'react'
-import { Field } from '@/components/data-table'
-import { Checkbox } from '@/components/ui/checkbox'
-import { ChevronDown } from 'lucide-react'
+import React, { useState } from 'react';
+import { Field } from '@/lib/data-table';
+import { Checkbox } from '@/components/ui/checkbox';
+import { ChevronDown } from 'lucide-react';
+import { TableBody, TableRow, TableCell } from '@/components/ui/table';
 
 interface DataTableBodyProps {
-  fields: Field[]
-  data: any[]
-  selectableRows: boolean
-  selectedRows: Set<string>
-  onSelectRow: (rowId: string) => void
-  rowActions?: (row: any, permissions?: string[]) => React.ReactNode
-  permissions: string[]
-  rowLevelPermissions?: (row: any, permissions: string[]) => string[]
-  expandable: boolean
-  renderExpanded?: (row: any) => React.ReactNode
-  density: 'compact' | 'normal' | 'comfortable'
-  onRowClick?: (row: any) => void
+  fields: Field[];
+  data: any[];
+  selectableRows: boolean;
+  selectedRows: Set<string>;
+  onSelectRow: (rowId: string) => void;
+  rowActions?: (row: any, permissions?: string[]) => React.ReactNode;
+  permissions: string[];
+  rowLevelPermissions?: (row: any, permissions: string[]) => string[];
+  expandable: boolean;
+  renderExpanded?: (row: any) => React.ReactNode;
+  density: 'compact' | 'normal' | 'comfortable';
+  onRowClick?: (row: any) => void;
 }
 
 export function DataTableBody({
@@ -34,49 +35,51 @@ export function DataTableBody({
   density,
   onRowClick,
 }: DataTableBodyProps) {
-  const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set())
+  const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
 
   const densityClasses = {
     compact: 'py-2',
     normal: 'py-3',
     comfortable: 'py-4',
-  }
+  };
 
   const toggleRow = (idx: number) => {
     setExpandedRows((prev) => {
-      const next = new Set(prev)
+      const next = new Set(prev);
       if (next.has(idx)) {
-        next.delete(idx)
+        next.delete(idx);
       } else {
-        next.add(idx)
+        next.add(idx);
       }
-      return next
-    })
-  }
+      return next;
+    });
+  };
 
   return (
-    <tbody>
+    <TableBody>
       {data.map((row, idx) => {
-        const rowPermissions = rowLevelPermissions ? rowLevelPermissions(row, permissions) : permissions
-        const isSelected = selectedRows.has(String(idx))
-        const isExpanded = expandedRows.has(idx)
+        const rowPermissions = rowLevelPermissions
+          ? rowLevelPermissions(row, permissions)
+          : permissions;
+        const isSelected = selectedRows.has(String(idx));
+        const isExpanded = expandedRows.has(idx);
 
         return (
           <React.Fragment key={idx}>
-            <tr className="border-t hover:bg-muted/50 transition-colors">
+            <TableRow>
               {selectableRows && (
-                <td className={`px-4 ${densityClasses[density]}`}>
+                <TableCell className={densityClasses[density]}>
                   <Checkbox
                     checked={isSelected}
-                    onChange={() => onSelectRow(String(idx))}
+                    onCheckedChange={() => onSelectRow(String(idx))}
                     className="rounded"
                   />
-                </td>
+                </TableCell>
               )}
               {fields.map((field) => (
-                <td
+                <TableCell
                   key={`${idx}-${field.key}`}
-                  className={`px-4 ${densityClasses[density]} text-sm ${
+                  className={`${densityClasses[density]} text-sm ${
                     field.cellClass ? field.cellClass(row) : ''
                   }`}
                   style={{
@@ -87,11 +90,13 @@ export function DataTableBody({
                   }}
                   onClick={() => onRowClick?.(row)}
                 >
-                  {field.renderCell ? field.renderCell(row) : String(row[field.key] || '')}
-                </td>
+                  {field.renderCell
+                    ? field.renderCell(row)
+                    : String(row[field.key] || '')}
+                </TableCell>
               ))}
               {(rowActions || expandable) && (
-                <td className={`px-4 ${densityClasses[density]} text-right`}>
+                <TableCell className={`${densityClasses[density]} text-right`}>
                   <div className="flex items-center justify-end gap-2">
                     {expandable && renderExpanded && (
                       <button
@@ -107,24 +112,26 @@ export function DataTableBody({
                     )}
                     {rowActions && rowActions(row, rowPermissions)}
                   </div>
-                </td>
+                </TableCell>
               )}
-            </tr>
+            </TableRow>
             {expandable && renderExpanded && isExpanded && (
-              <tr className="border-t bg-muted/20">
-                <td
+              <TableRow className="bg-muted/20">
+                <TableCell
                   colSpan={
-                    selectableRows ? fields.length + (rowActions ? 2 : 1) : fields.length + (rowActions ? 1 : 0)
+                    selectableRows
+                      ? fields.length + (rowActions ? 2 : 1)
+                      : fields.length + (rowActions ? 1 : 0)
                   }
-                  className="px-4 py-4"
+                  className="py-4"
                 >
                   {renderExpanded(row)}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             )}
           </React.Fragment>
-        )
+        );
       })}
-    </tbody>
-  )
+    </TableBody>
+  );
 }
